@@ -45,7 +45,7 @@
   --route-human-bg: oklch(0.9541 0.0367 65);
   --route-unchanged: oklch(0.5178 0.0227 58.51);
   --route-unchanged-bg: oklch(0.9541 0.0102 61.42);
-  /* Amber: an open question, not an error — visually distinct from the four
+  /* Amber: an open question, not an error, visually distinct from the four
      real routes so a draft never reads as a finished recommendation. */
   --route-unclear: oklch(0.5209 0.1063 74.5);
   --route-unclear-bg: oklch(0.9541 0.0432 85);

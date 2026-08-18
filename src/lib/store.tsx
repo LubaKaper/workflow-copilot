@@ -38,7 +38,7 @@ export function AssessmentsProvider({ children }: { children: React.ReactNode })
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {
-        // storage may be unavailable — draft still works for this session
+        // storage may be unavailable. Draft still works for this session
       }
       return next;
     });

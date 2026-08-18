@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Workflow Copilot",
   description:
-    "Internal tool for assessing whether a workflow should be automated — and how.",
+    "Internal tool for assessing whether a workflow should be automated, and how.",
 };
 
 export default function RootLayout({

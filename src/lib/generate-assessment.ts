@@ -101,14 +101,14 @@ export function generateAssessment(input: NewAssessmentInput): Assessment {
     architecture.push({
       name: "Rule-based automation",
       kind: "Service",
-      description: `Covers the ${counts.deterministic} step(s) flagged deterministic above — likely scripts and API integrations, not a model.`,
+      description: `Covers the ${counts.deterministic} step(s) flagged deterministic above, likely scripts and API integrations, not a model.`,
     });
   }
   if (counts.ai > 0) {
     architecture.push({
       name: "LLM-assisted step(s)",
       kind: "Model",
-      description: `Covers the ${counts.ai} step(s) flagged AI above — each needs a human review point before anything leaves the system.`,
+      description: `Covers the ${counts.ai} step(s) flagged AI above. Each needs a human review point before anything leaves the system.`,
     });
   }
   if (counts.human > 0) {
@@ -120,7 +120,7 @@ export function generateAssessment(input: NewAssessmentInput): Assessment {
   }
   architecture.push({
     name: "Not yet designed",
-    kind: "—",
+    kind: "Open",
     description:
       "Deliberately incomplete. Architecture should follow a validated set of step recommendations, not precede it.",
   });
@@ -128,19 +128,19 @@ export function generateAssessment(input: NewAssessmentInput): Assessment {
   const summary =
     `Draft assessment generated from a short description of "${input.title || "this workflow"}". ` +
     (unresolved > 0
-      ? `${unresolved} of ${steps.length} step(s) could not be classified confidently and are marked "needs clarification" rather than routed — those are the first things to resolve with the stakeholder. `
+      ? `${unresolved} of ${steps.length} step(s) could not be classified confidently and are marked "needs clarification" rather than routed. Those are the first things to resolve with the stakeholder. `
       : "") +
     "This is a heuristic first pass meant to structure a conversation, not replace one. Every recommendation below is provisional until it's checked against how the process actually behaves in practice.";
 
   const assumptions = [
-    "Every step classification above is a first pass — confirm each one with the stakeholder before treating it as final.",
+    "Every step classification above is a first pass. Confirm each one with the stakeholder before treating it as final.",
     ...steps
       .filter((s) => s.needsClarification)
       .map(
-        (s) => `Resolve before routing: "${s.name}" — the description is ambiguous about what actually happens and who does it.`
+        (s) => `Resolve before routing: "${s.name}". The description is ambiguous about what actually happens and who does it.`
       ),
     ...input.painPoints.map(
-      (p) => `Investigate further: "${p}" — get a concrete recent example, not just a description.`
+      (p) => `Investigate further: "${p}". Get a concrete recent example, not just a description.`
     ),
   ];
 
@@ -163,7 +163,7 @@ export function generateAssessment(input: NewAssessmentInput): Assessment {
       ? input.painPoints.map((p) => ({
           title: p,
           description:
-            "Reported directly by the stakeholder — not yet independently verified against the step-by-step breakdown.",
+            "Reported directly by the stakeholder, not yet independently verified against the step-by-step breakdown.",
         }))
       : [
           {
@@ -178,34 +178,34 @@ export function generateAssessment(input: NewAssessmentInput): Assessment {
       estimatedSavings: steps.length
         ? `≈${estimatedHours.toFixed(1)} hrs / instance (≈${Math.round(savingsFraction * 100)}%)` +
           (unresolved > 0
-            ? ` — excludes the ${unresolved} unresolved step(s) entirely, so the real figure could move in either direction. Directional only; refine with real timing data before sharing.`
-            : " — directional estimate only; refine with real timing data before sharing.")
+            ? `. Excludes the ${unresolved} unresolved step(s) entirely, so the real figure could move in either direction. Directional only; refine with real timing data before sharing.`
+            : ", directional estimate only; refine with real timing data before sharing.")
         : "Add workflow steps to estimate savings.",
       implementationEffort,
       expectedRoi:
         unresolved > 0
-          ? "Not estimable yet — too many steps are unresolved to put a number on this honestly."
-          : "Not yet estimable with confidence — depends on validating the step classifications above and getting real volume and frequency data.",
+          ? "Not estimable yet, too many steps are unresolved to put a number on this honestly."
+          : "Not yet estimable with confidence. Depends on validating the step classifications above and getting real volume and frequency data.",
       confidenceLevel: "Low",
       confidenceBasis:
-        "Generated from a short text description by keyword heuristic, with no stakeholder follow-up and no timing data. Confidence is pinned Low by construction — a draft cannot earn a higher rating than the evidence behind it.",
+        "Generated from a short text description by keyword heuristic, with no stakeholder follow-up and no timing data. Confidence is pinned Low by construction, because a draft cannot earn a higher rating than the evidence behind it.",
     },
     risks: {
       security:
-        "Not enough information yet — flag for follow-up: what systems and credentials does this workflow touch?",
-      pii: "Not enough information yet — flag for follow-up: does this workflow handle customer or employee personal data?",
+        "Not enough information yet. Flag for follow-up: what systems and credentials does this workflow touch?",
+      pii: "Not enough information yet. Flag for follow-up: does this workflow handle customer or employee personal data?",
       failureModes: [
-        "Not yet assessed — needs a walkthrough of what happens when each automated step gets something wrong, and who notices.",
+        "Not yet assessed. Needs a walkthrough of what happens when each automated step gets something wrong, and who notices.",
       ],
       humanApproval: counts.human
         ? `At minimum, the ${counts.human} step(s) flagged human above should keep an explicit approval gate.`
-        : "No step was flagged for human review — worth double-checking that's actually correct before proceeding.",
+        : "No step was flagged for human review, worth double-checking that's actually correct before proceeding.",
       monitoring:
-        "Not yet defined — depends on which steps are ultimately approved for automation.",
+        "Not yet defined. Depends on which steps are ultimately approved for automation.",
       regressionTesting: "Not yet defined.",
       modelEval: counts.ai
         ? "Needs a labeled sample of real cases for the AI-assisted step(s) before any model eval can be designed."
-        : "Not applicable — no step was flagged as AI-assisted.",
+        : "Not applicable, no step was flagged as AI-assisted.",
     },
     architecture,
     mvp: [

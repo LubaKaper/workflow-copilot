@@ -24,7 +24,7 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="CookUnity · Internal"
         title="Workflow assessments"
-        description="Every workflow evaluated so far — what's worth automating, what should stay human, and why. Start a new assessment right after a stakeholder interview, while the details are still fresh."
+        description="Every workflow evaluated so far. What's worth automating, what should stay human, and why. Start a new assessment right after a stakeholder interview, while the details are still fresh."
         action={
           <Button asChild>
             <Link href="/new">

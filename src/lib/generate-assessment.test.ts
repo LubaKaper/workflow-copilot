@@ -43,7 +43,7 @@ describe("estimateSavingsFraction", () => {
     );
   });
 
-  it("caps at 60% — never claims a workflow mostly disappears", () => {
+  it("caps at 60%, never claims a workflow mostly disappears", () => {
     const everything = countRoutes(Array.from({ length: 10 }, () => step("ai")));
     expect(estimateSavingsFraction(everything, 10)).toBeLessThanOrEqual(0.6);
   });

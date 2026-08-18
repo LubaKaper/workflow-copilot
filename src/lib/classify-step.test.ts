@@ -7,7 +7,7 @@ import { classifyStep } from "@/lib/classify-step";
  * the input doesn't support one.
  */
 
-describe("classifyStep — single clear signal", () => {
+describe("classifyStep: single clear signal", () => {
   it("routes mechanical data entry to deterministic", () => {
     const result = classifyStep(
       "Ops copies the campaign name and deadline from Slack into a new Linear ticket."
@@ -40,7 +40,7 @@ describe("classifyStep — single clear signal", () => {
   });
 });
 
-describe("classifyStep — ambiguity is surfaced, not resolved", () => {
+describe("classifyStep: ambiguity is surfaced, not resolved", () => {
   /**
    * The original bug. An ordered if/else classifier matched "approv" first and
    * confidently reported "human review" for a step whose actual action is an
@@ -82,7 +82,7 @@ describe("classifyStep — ambiguity is surfaced, not resolved", () => {
   });
 });
 
-describe("classifyStep — domain false positives", () => {
+describe("classifyStep: domain false positives", () => {
   /**
    * Each of these was a real misfire from broad stem matching. They are
    * grouped because they share a root cause: a keyword whose *other* sense is
@@ -143,7 +143,7 @@ describe("classifyStep — domain false positives", () => {
   });
 });
 
-describe("classifyStep — no signal", () => {
+describe("classifyStep: no signal", () => {
   it("admits when it has nothing to go on", () => {
     const result = classifyStep("Then the thing happens.");
     expect(result.route).toBe("unclear");
@@ -157,7 +157,7 @@ describe("classifyStep — no signal", () => {
   });
 });
 
-describe("classifyStep — statefulness", () => {
+describe("classifyStep: statefulness", () => {
   it("returns identical results across repeated calls", () => {
     // Guards against the /g regex lastIndex bug, where every second call
     // against the same pattern silently fails to match.

@@ -115,7 +115,7 @@ export default function NewAssessmentPage() {
       painPoints,
     });
 
-    // Small, honest delay — this is local heuristic analysis, not a model
+    // Small, honest delay. This is local heuristic analysis, not a model
     // call, but the UI should still make the "thinking" step visible.
     await new Promise((r) => setTimeout(r, 700));
 
@@ -128,7 +128,7 @@ export default function NewAssessmentPage() {
       <PageHeader
         eyebrow="New assessment"
         title="Describe the workflow"
-        description="Enter what you heard in the stakeholder interview. The more specific the step descriptions, the sharper the draft recommendation — this is a first pass to structure the conversation, not a final answer."
+        description="Enter what you heard in the stakeholder interview. The more specific the step descriptions, the sharper the draft recommendation. This is a first pass to structure the conversation, not a final answer."
         action={
           <Button type="button" variant="outline" size="sm" onClick={loadExample}>
             <Sparkles className="size-3.5" />
@@ -217,7 +217,7 @@ export default function NewAssessmentPage() {
                   <Textarea
                     value={step}
                     onChange={(e) => updateStep(i, e.target.value)}
-                    placeholder="Describe this step the way the stakeholder described it — e.g. 'Manager reviews draft and requests edits over Slack.'"
+                    placeholder="Describe this step the way the stakeholder described it, e.g. 'Manager reviews draft and requests edits over Slack.'"
                     className="min-h-9"
                   />
                   {steps.length > 1 && (

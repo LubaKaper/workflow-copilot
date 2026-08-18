@@ -52,7 +52,7 @@ export default function AssessmentDetailPage() {
       <div className="mx-auto flex max-w-3xl flex-col items-center px-6 py-24 text-center">
         <p className="text-sm font-medium text-foreground">Assessment not found</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          It may have been created in a different browser session — mocked data lives in this
+          It may have been created in a different browser session. Mocked data lives in this
           browser only.
         </p>
         <Link
@@ -103,8 +103,8 @@ export default function AssessmentDetailPage() {
         <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-accent bg-accent/50 px-4 py-3">
           <Info className="mt-0.5 size-4 shrink-0 text-accent-foreground" />
           <p className="text-sm leading-relaxed text-accent-foreground">
-            This is a draft generated instantly from your input using simple keyword heuristics —
-            not a model call. Confidence is intentionally marked{" "}
+            This is a draft generated instantly from your input using simple keyword
+            heuristics, not a model call. Confidence is intentionally marked{" "}
             <span className="font-medium">Low</span>. Treat every recommendation below as a
             starting point for a conversation with the stakeholder, not a final answer.
           </p>
@@ -166,7 +166,7 @@ export default function AssessmentDetailPage() {
               <RiskField label="Estimated savings" value={assessment.businessCase.estimatedSavings} />
               <RiskField label="Expected ROI" value={assessment.businessCase.expectedRoi} />
               <RiskField
-                label={`Confidence level — ${assessment.businessCase.confidenceLevel}`}
+                label={`Confidence level: ${assessment.businessCase.confidenceLevel}`}
                 value={assessment.businessCase.confidenceBasis}
               />
             </div>
@@ -189,7 +189,7 @@ export default function AssessmentDetailPage() {
               <ul className="mt-2 space-y-1.5">
                 {assessment.risks.failureModes.map((f, i) => (
                   <li key={i} className="flex gap-2 text-sm leading-relaxed text-foreground/90">
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted-foreground">&bull;</span>
                     {f}
                   </li>
                 ))}

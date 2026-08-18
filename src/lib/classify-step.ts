@@ -11,12 +11,12 @@ import { RouteType } from "@/lib/types";
  *
  * The motivating failure case: "Approved label is uploaded to the packaging
  * system." An ordered if/else classifier matches "approv" and confidently
- * reports "human review" — but the actual action in that sentence is an
+ * reports "human review", but the actual action in that sentence is an
  * upload, which is mechanical. A regex cannot resolve that ambiguity, so the
  * correct output is a flag for clarification, not a confident guess.
  *
  * Patterns are narrow on purpose. Broad stem matching produced false
- * positives that mattered in this domain — "copywriter" and "campaign copy"
+ * positives that mattered in this domain, "copywriter" and "campaign copy"
  * read as copy-paste work, "important" as a data import, "routine" as
  * routing, "responsible" as drafting a response. Each pattern below is
  * scoped to the sense of the word that actually implies the route.
@@ -104,7 +104,7 @@ export function classifyStep(description: string): Classification {
   );
   const matchedTerms = signals.flatMap((s) => matchesBySignal[s]);
 
-  // No signal at all — say so plainly.
+  // No signal at all, say so plainly.
   if (signals.length === 0) {
     return {
       route: "unclear",
@@ -116,7 +116,7 @@ export function classifyStep(description: string): Classification {
     };
   }
 
-  // More than one competing signal — this is the case that matters. Report the
+  // More than one competing signal. This is the case that matters. Report the
   // conflict instead of resolving it, because a keyword match genuinely cannot.
   if (signals.length > 1) {
     const described = signals
@@ -128,7 +128,7 @@ export function classifyStep(description: string): Classification {
       matchedTerms,
       needsClarification: true,
       reasoning:
-        `This description contains competing signals — ${described}. ` +
+        `This description contains competing signals: ${described}. ` +
         'That ambiguity is usually real rather than a parsing artifact: a step like "approved file is uploaded" bundles a human decision and a mechanical action into one line. Split it into separate steps with the stakeholder before routing either one.',
     };
   }
@@ -138,13 +138,13 @@ export function classifyStep(description: string): Classification {
 
   const reasoningBySignal: Record<Signal, string> = {
     human:
-      `Reads as a review/approval judgment call (${terms}) — provisionally flagged to stay human. ` +
+      `Reads as a review/approval judgment call (${terms}), provisionally flagged to stay human. ` +
       "Judgment calls shouldn't be automated without the process owner explicitly deciding to, so the burden of proof sits on automating it, not on leaving it alone.",
     deterministic:
-      `Reads as repetitive, rule-based work (${terms}) — a candidate for deterministic automation rather than AI. ` +
+      `Reads as repetitive, rule-based work (${terms}), a candidate for deterministic automation rather than AI. ` +
       "Confirm there's no hidden judgment call buried inside it; steps described mechanically sometimes hide an exception the person handles from memory.",
     ai:
-      `Reads as generative or classification work (${terms}) — a plausible AI-assist candidate. ` +
+      `Reads as generative or classification work (${terms}), a plausible AI-assist candidate. ` +
       "Before committing: is the output space bounded enough to check quickly, and who reviews it before anything leaves the building?",
   };
 
