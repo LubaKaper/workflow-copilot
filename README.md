@@ -1,23 +1,122 @@
 # Workflow Copilot
 
-A prototype internal tool for evaluating whether a workflow is worth
-redesigning — and, if so, what the redesign should actually look like. Built
-as a small companion piece to an application for CookUnity's AI Native
-Engineer role.
+A tool for deciding whether a workflow is worth redesigning — and, if it is,
+what the redesign should actually look like.
 
-The tool is not an employee-facing assistant. It's the kind of thing an AI
-Native Engineer would use *themselves*, right after a stakeholder interview,
-to turn a messy description of "how this works today" into a structured
-engineering assessment: bottlenecks, a step-by-step deterministic / AI /
-human / unchanged recommendation with reasoning, a business case, risk and
-governance notes, a lightweight architecture sketch, and a suggested MVP.
+You describe a process the way a stakeholder described it to you. It returns
+an engineering assessment: where the bottlenecks are, what each step should
+become, what it's worth, what could go wrong, and what to build first.
 
-The central design bet: **the tool should not default to recommending AI.**
-Four seeded example assessments are included specifically to prove that out
-— one is a mixed recommendation, one explicitly recommends *against* AI
-involvement, one gives AI a real but tightly bounded role, and one shows
-deterministic automation beating AI on a task that looks tempting to
-"solve with a model."
+![Assessment list](docs/01-assessments.png)
+
+## Why
+
+Most "should we automate this?" conversations skip straight to a tool
+decision. The interesting work happens earlier — separating the steps that
+are genuinely mechanical from the ones that need judgment, and being honest
+about which parts of a process are load-bearing precisely *because* a person
+does them.
+
+This tool is built around a single constraint: **it must be willing to
+recommend against automation.** A tool that always finds a reason to add AI
+isn't giving you an assessment, it's giving you a sales pitch.
+
+Every step gets routed to one of four outcomes — deterministic automation,
+AI/LLM, human review, or leave unchanged — and each recommendation has to
+carry its reasoning.
+
+![An assessment that recommends against AI](docs/02-recommendation-against-ai.png)
+
+The example above is the one that matters most. It's a workflow where the
+answer is a structured intake form and a scheduling link, and otherwise
+leaving things alone: low volume, high variability, and real regulatory
+stakes. The kitchen walkthrough stays manual not because it's hard to
+automate but because it's where problems actually get caught.
+
+Four reference assessments ship with the app, deliberately spanning the range
+of possible answers:
+
+| Workflow | Outcome |
+| --- | --- |
+| Campaign request intake | Mixed — automate the handoffs, AI-assist drafting, keep review human |
+| Chef partner onboarding | **Recommends against AI** — small deterministic fix, leave the rest |
+| Support ticket triage | AI plays a real but bounded role; the biggest win is a plain data fetch |
+| Vendor invoice reconciliation | Deterministic beats AI on a task that looks like a model problem |
+
+They're modeled on a meal-delivery marketplace, which is why the sample data
+talks about chefs and culinary operations. The seed content lives in
+`src/data/`, isolated from everything else.
+
+## What an assessment contains
+
+- **Summary and bottlenecks** — what's actually slow, and why
+- **Step-by-step routing** — one of four routes per step, each with reasoning
+- **Business case** — current effort, estimated savings, implementation
+  effort, and a confidence level that has to justify itself
+- **Risk and governance** — security, PII, failure modes, where human
+  approval is required, monitoring, regression testing, model evaluation
+- **Architecture and MVP** — a component list and a phased rollout, with the
+  lowest-risk work sequenced first
+- **Assumptions and open questions** — what to take back to the stakeholder
+
+## Recommendations you can look at, not just read
+
+Describing a human-in-the-loop system is easy; the details are where it
+succeeds or fails. Steps routed through a review interface link to a working
+mockup of that interface — an approval queue showing the AI-generated draft,
+why it was flagged, and a structured approve / request-changes action.
+
+![Human-in-the-loop approval queue](docs/03-human-in-the-loop.png)
+
+The flagged item here is the point: the draft contains an unverifiable health
+claim and an absolute claim. It reached a person before it reached a
+customer, which is the entire argument for putting a queue there.
+
+## The intake flow, and why it says "I don't know"
+
+You can enter a new workflow yourself. The classifier behind it is a local
+keyword heuristic — **not** a model call — and its most important property is
+that it refuses to state a confident route when the input doesn't support
+one.
+
+![Steps flagged as needing clarification](docs/04-needs-clarification.png)
+
+When a step description contains competing signals, it says so and names the
+conflict instead of resolving it:
+
+> *"Approved label is uploaded to the packaging system."*
+> Competing signals — mechanical/rule-based ("uploaded") and review/approval
+> judgment ("approved"). Split it into separate steps with the stakeholder
+> before routing either one.
+
+That ambiguity is usually real rather than a parsing artifact — the sentence
+genuinely bundles a decision and a mechanical action. An earlier version
+matched `approv` first and confidently mis-routed the step to human review.
+
+Unresolved steps then propagate honestly through the rest of the assessment:
+they contribute **zero** to the estimated savings, suppress the ROI figure
+entirely, and become Phase 0 of the roadmap. Generated assessments are marked
+`Draft` with confidence pinned to `Low`, because a draft can't earn a higher
+rating than the evidence behind it.
+
+Swapping the heuristic for an LLM call wouldn't change any of this. Surfacing
+ambiguity rather than resolving it is a design decision, not a limitation of
+the classifier.
+
+## Tests
+
+```bash
+npm test
+```
+
+34 tests, covering judgment rather than plumbing. The core assertion is the
+one above: never state a confident route when the input doesn't support it.
+
+They also pin a family of domain-specific false positives found while
+building — `campaign copy` and `copywriter` being read as copy-paste work,
+`important` as a data import, `routine` as routing, `responsible` as drafting
+a response, `logistics` as logging. Each one was a real misfire from broad
+stem matching, and each is now a test.
 
 ## Running it
 
@@ -26,68 +125,28 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:3000. No environment variables, no API keys, no
-database — everything is mocked. New assessments you create are held in your
-browser's `localStorage` only, seeded from the four examples in
-`src/data/assessments.ts`.
+Open http://localhost:3000.
 
-## Tests
-
-```bash
-npm test
-```
-
-34 tests covering the step classifier and the assessment generator. They're
-worth a look, because they're testing *judgment*, not just plumbing — the
-core assertion is that the classifier never states a confident route when the
-input doesn't support one.
-
-Two examples of what they lock down:
-
-- `"Approved label is uploaded to the packaging system."` must return
-  **needs clarification**, not "human review". An earlier ordered-if/else
-  version matched `approv` first and confidently mis-routed a step whose
-  actual action is a mechanical upload. Both readings are defensible from the
-  text alone, so the only honest output is a flag.
-- `"A copywriter drafts the campaign copy from scratch."` must **not** be read
-  as copy-paste work. Broad stem matching produced a family of
-  domain-specific false positives — `copywriter` and `campaign copy` reading
-  as data entry, `important` as a data import, `routine` as routing,
-  `responsible` as drafting a response. Each is now pinned by a test.
-
-A tool that recommends regression testing to other teams should have some.
-
-## What's real vs. mocked
-
-- The four example assessments (Marketing, Culinary Ops, CX, Supply Chain
-  Finance) are hand-written, not model output — they're the substance this
-  prototype is meant to be judged on.
-- The "New assessment" flow does **not** call a live model. It runs a small
-  local keyword-heuristic classifier (`src/lib/classify-step.ts`) against the
-  steps you type in, and is explicit about that: generated assessments are
-  marked `Draft`, confidence is pinned to `Low`, steps it can't route
-  confidently are marked **needs clarification** rather than guessed at, and
-  unresolved steps contribute zero to the savings estimate and suppress the
-  ROI figure entirely. Most risk/governance fields say "not enough
-  information yet — flag for follow-up" rather than inventing specifics.
-
-  A real version would swap the heuristic for an LLM call, but the property
-  being demonstrated — that generated output should visibly flag its own
-  limits instead of bluffing, and that ambiguity should be surfaced to a
-  human rather than resolved by whichever pattern matched first — doesn't
-  depend on which one is doing the generating. If anything it's easier to
-  demonstrate honestly with a heuristic, because the failure modes are
-  legible and testable.
-- The two "preview the interface for this step" buttons (on the Marketing and
-  CX assessments) open a small interactive human-in-the-loop mockup — an
-  approval/triage queue with mocked AI drafts, flags, and approve /
-  request-changes actions. It's meant to show what the *step itself* would
-  look like once built, not just describe it in prose.
+No environment variables, no API keys, no database, no auth. Assessments you
+create are held in `localStorage` and seeded from the four reference examples.
 
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui component
-patterns (hand-assembled locally — this sandbox couldn't reach
-`ui.shadcn.com` to run the CLI, so the primitives in `src/components/ui` were
-written directly from the same source patterns) · Geist font, bundled
-locally via the `geist` npm package. No backend, no auth, no database.
+patterns · Geist.
+
+Deployed on Vercel.
+
+## Scope
+
+This is a prototype, and honest about it:
+
+- The four reference assessments are hand-written, not generated. They're the
+  substance the tool is meant to be judged on.
+- The intake classifier is a keyword heuristic, not an LLM. The UI says so
+  wherever it matters.
+- The human-in-the-loop queues are mocked. Nothing is persisted server-side
+  and no external system is integrated.
+
+The point isn't the plumbing — it's the judgment the plumbing is arranged
+around.
